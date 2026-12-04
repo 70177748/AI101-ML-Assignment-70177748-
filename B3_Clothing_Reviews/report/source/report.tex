@@ -1,0 +1,104 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{ai101report}
+\newcommand{\StudentName}{Malaika Nawab}
+\newcommand{\RollNo}{70177748}
+\newcommand{\Section}{\rule{1.2cm}{0.4pt}}
+\newcommand{\GitHubUser}{\rule{2cm}{0.4pt}}
+\loadresults
+\begin{document}\sloppy
+\reportheader{B3}{Predicting Star Ratings of E-Commerce Clothing Reviews}
+
+\section{Introduction}
+Online retailers collect thousands of written reviews. Predicting the star rating from the text and a few facts about the reviewer and product helps flag unhappy customers, audit inconsistent ratings, and score feedback that arrives without stars (e-mails, chats). Ratings are heavily skewed toward five stars, and neighbouring ratings are hard to tell apart. I combined TF-IDF text features with reviewer and product features, compared three classifiers with and without class weighting, ran the structured/text/combined ablation, and tested a 3-class framing. \textbf{Main finding:} the best configuration, \res{best_name}, reached test macro-F1 \res{best_macroF1} (ordinal MAE \res{best_ordMAE} stars); \res{adj_err_pct}\% of its errors are between adjacent ratings.
+
+\section{Problem Statement}
+One example is a review: title and text, reviewer age, positive-feedback count, and the product's division, department and class. Learn $f:\mathbf{x}\mapsto y\in\{1,2,3,4,5\}$. This is supervised multi-class classification with ordered classes, evaluated mainly by macro-F1, plus accuracy, weighted-F1 and ordinal MAE ($|\hat y-y|$ in stars). Constraints: strong imbalance (\res{pct5}\% five-star), label ambiguity between neighbours, and a leakage risk.
+
+\textbf{Leakage rule.} \texttt{Recommended IND} is \emph{not} used. The customer fills it in at the same moment as the rating, so it would not exist when we need a prediction for a review without stars. It is also almost a copy of the target: it agrees with ``rating $\ge 4$'' for \res{rec_ind_agree}\% of reviews. \texttt{Clothing ID} (an identifier) is also excluded.
+
+\section{Dataset Used}
+Women's E-Commerce Clothing Reviews on Kaggle [1], real anonymised reviews from a women's clothing retailer, with company names replaced by ``retailer'' (licence as listed on the Kaggle page). Cleaning: \res{n_empty} rows with empty review text were dropped, leaving \res{n_samples}; missing titles (\res{n_notitle}) became empty; title and text were merged into one field; missing product categories became ``Unknown''.
+
+\section{Dataset Statistics}
+\begin{table}[h]\centering\footnotesize
+\caption{Dataset statistics.}
+\begin{tabular}{@{}lr@{}}\toprule
+Property & Value\\\midrule
+Reviews (raw / after cleaning) & \res{n_raw} / \res{n_samples}\\
+Inputs used (numeric / categorical / text) & 2 / 3 / 1\\
+Ratings 1 / 2 / 3 / 4 / 5 (\%) & \res{pct1} / \res{pct2} / \res{pct3} / \res{pct4} / \res{pct5}\\
+Review words: mean / median & \res{words_mean} / \res{words_median}\\
+Reviewer age: mean $\pm$ sd & \res{age_mean} $\pm$ \res{age_sd}\\
+TF-IDF vocabulary (train) & \res{vocab}\\
+Train / validation / test & \res{n_train} / \res{n_val} / \res{n_test}\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[h]\centering
+\figfile{b3_eda.pdf}
+\caption{Rating distribution, review length per rating, reviewer age, and rating mix by department.}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised 5-class classification. Text: TF-IDF of uni- and bi-grams of title + review (30,000 features, $\text{min\_df}=2$, sub-linear TF). Structured: standardised Age, $\log(1+\text{Positive Feedback Count})$ and log review length; one-hot Division, Department and Class (values seen fewer than 5 times grouped). A \texttt{ColumnTransformer} fitted on the training split combines them. Models: multinomial Logistic Regression, Linear SVM (both strong for sparse text) and \res{gbm_name} (non-linear), each with \texttt{class\_\allowbreak{}weight=\allowbreak{}None} and \texttt{'balanced'}.
+\subsection{Data Split Approach}
+Stratified 70/15/15 train/validation/test split (seed 42). Hyper-parameters and the weighting choice were selected by validation macro-F1; the test set was used once. The 3-class model uses the same split.
+\subsection{Parameter Settings}
+\begin{table}[h]\centering\scriptsize
+\caption{Hyper-parameter search (validation macro-F1) and selected values (unweighted / balanced).}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}@{}}\toprule
+Model & Search space & Selected\\\midrule
+LogReg & \res{lr_grid}; lbfgs & \res{lr_none_params} / \res{lr_bal_params}\\
+Linear SVM & \res{svm_grid} & \res{svm_none_params} / \res{svm_bal_params}\\
+\res{gbm_name} & \res{gbm_grid}; 500 trees, lr 0.05, colsample 0.3 & \res{gbm_none_params} / \res{gbm_bal_params}\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Test-set results (combined features). ``bal'' = balanced class weights.}
+\begin{tabular}{@{}lccccc@{}}\toprule
+Model & Val mF1 & Acc & Macro-F1 & Wtd-F1 & Ord.\ MAE\\\midrule
+LogReg & \res{lr_none_valmacroF1} & \res{lr_none_acc} & \res{lr_none_macroF1} & \res{lr_none_weightedF1} & \res{lr_none_ordMAE}\\
+LogReg (bal) & \res{lr_bal_valmacroF1} & \res{lr_bal_acc} & \res{lr_bal_macroF1} & \res{lr_bal_weightedF1} & \res{lr_bal_ordMAE}\\
+Lin.\ SVM & \res{svm_none_valmacroF1} & \res{svm_none_acc} & \res{svm_none_macroF1} & \res{svm_none_weightedF1} & \res{svm_none_ordMAE}\\
+Lin.\ SVM (bal) & \res{svm_bal_valmacroF1} & \res{svm_bal_acc} & \res{svm_bal_macroF1} & \res{svm_bal_weightedF1} & \res{svm_bal_ordMAE}\\
+\res{gbm_name} & \res{gbm_none_valmacroF1} & \res{gbm_none_acc} & \res{gbm_none_macroF1} & \res{gbm_none_weightedF1} & \res{gbm_none_ordMAE}\\
+\res{gbm_name} (bal) & \res{gbm_bal_valmacroF1} & \res{gbm_bal_acc} & \res{gbm_bal_macroF1} & \res{gbm_bal_weightedF1} & \res{gbm_bal_ordMAE}\\\bottomrule
+\end{tabular}\end{table}
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{Ablation and 3-class re-framing (test), best configuration.}
+\begin{tabular}{@{}lccc@{}}\toprule
+Setting & Acc & Macro-F1 & Ord.\ MAE\\\midrule
+Structured only & \res{abl_structured_acc} & \res{abl_structured_macroF1} & \res{abl_structured_ordMAE}\\
+Text only & \res{abl_text_acc} & \res{abl_text_macroF1} & \res{abl_text_ordMAE}\\
+Combined & \res{abl_combined_acc} & \res{abl_combined_macroF1} & \res{abl_combined_ordMAE}\\\midrule
+3-class, trained directly & \res{c3_acc} & \res{c3_macroF1} & --\\
+5-class predictions collapsed to 3 & \res{c3coll_acc} & \res{c3coll_macroF1} & --\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[h]\centering
+\figfile[0.68\linewidth]{b3_cm.pdf}
+\caption{Test confusion matrix of the best configuration.}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Which ratings are confused?} Per-class test recall is \res{rec1}, \res{rec2}, \res{rec3}, \res{rec4} and \res{rec5} for 1--5 stars. \res{adj_err_pct}\% of all errors fall between adjacent ratings, and the most confused adjacent pair is \res{top_adj} stars; 4 vs.\ 5 alone accounts for \res{c45_pct}\% of errors. Much of this is ambiguity in the labels rather than a modelling failure: two customers who write almost the same text (``love it, runs a bit small'') may give 4 or 5 stars depending on personal habit, and no text model can recover that.
+
+\textbf{Do structured features help?} Macro-F1 is \res{abl_structured_macroF1} with structured features alone, \res{abl_text_macroF1} with text alone, and \res{abl_combined_macroF1} combined (a change of \res{struct_gain} from adding structured features to text). Age, feedback count and product category say little about satisfaction compared with what the customer actually wrote.
+
+\textbf{Is the 3-class framing more useful?} Trained directly on negative/neutral/positive, the model reached macro-F1 \res{c3_macroF1} (recall: negative \res{c3_rec_negative}, neutral \res{c3_rec_neutral}, positive \res{c3_rec_positive}). For a business the decision is usually ``does this customer need attention?'', so separating negative from positive matters more than 4 vs.\ 5, and the 3-class labels remove much of the label noise. The neutral class stays hard because 3-star reviews mix praise and complaints.
+\textbf{Misclassified examples} (true $\rightarrow$ predicted): (i) \res{mis1_true}$\rightarrow$\res{mis1_pred}: ``\res{mis1_text}''; (ii) \res{mis2_true}$\rightarrow$\res{mis2_pred}: ``\res{mis2_text}''; (iii) \res{mis3_true}$\rightarrow$\res{mis3_pred}: ``\res{mis3_text}''.
+In (i) the customer loves the dress but the review is a practical warning about tags showing through lace, so complaint-like words dominate; in (ii) the text is entirely negative (``run two sizes too small'', ``disappointed'', ``return'') yet the rating is 5, a label that contradicts its own text; in (iii) strong praise is followed by ``so disappointed because I had to return it'', a mixed review where the negative ending outweighs the praise for a bag-of-words model.
+
+\section{Conclusion}
+Review text drives the prediction; structured features add little. Most errors are between neighbouring ratings, which the 3-class framing largely removes. Next: an ordinal loss and a fine-tuned transformer for sentiment nuance.
+
+\section*{AI Use Disclosure}
+I used Claude (Anthropic, Claude Opus 5.5) to generate the first version of the notebook code and a draft of this report's text, including the analysis paragraphs, which were written from my notebook outputs. The following parts were generated or substantially assisted by AI: all notebook cells and report sections 1--7. I verified this content by running the notebook from top to bottom myself, checking that every number in this report is read from the results file written by that run, and reading the library documentation for the methods used. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+{\footnotesize
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{clothing} N. Brooks (nicapotato), ``Women's E-Commerce Clothing Reviews,'' Kaggle, 2018. \url{https://www.kaggle.com/datasets/nicapotato/womens-ecommerce-clothing-reviews}
+\bibitem{sklearn} F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \emph{JMLR}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{lgbm} G. Ke et al., ``LightGBM: A highly efficient gradient boosting decision tree,'' \emph{NeurIPS}, 2017.
+\end{thebibliography}}
+\end{document}

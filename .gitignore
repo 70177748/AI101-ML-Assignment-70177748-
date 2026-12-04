@@ -1,0 +1,32 @@
+# datasets (see each task's data/README.md)
+*/data/*
+!*/data/README.md
+
+# models, checkpoints, caches (> 50 MB or regenerable)
+checkpoints/
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.h5
+*.pkl
+*.npy
+*.model
+*.vocab
+*_outputs.zip
+
+# environments
+venv/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*/report/source/report.pdf

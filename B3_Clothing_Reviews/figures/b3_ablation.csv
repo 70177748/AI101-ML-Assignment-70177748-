@@ -1,0 +1,4 @@
+view,model,class_weight,params,val_macroF1,acc,macroF1,weightedF1,ordMAE
+structured,Logistic Regression,balanced,C=0.3,0.2115,0.2726,0.1997,0.3134,1.4592
+text,Logistic Regression,balanced,C=3,0.4891,0.64,0.4873,0.6461,0.4377
+combined,Logistic Regression,balanced,C=1,0.4957,0.6391,0.4932,0.6477,0.4422

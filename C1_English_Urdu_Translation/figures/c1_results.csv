@@ -1,0 +1,4 @@
+system,BLEU,chrF,len_ratio
+Model 1 (greedy),5.348,21.898,1.016
+Model 1 (beam 4),6.154,22.465,0.871
+MarianMT (pretrained),25.657,46.34,1.195

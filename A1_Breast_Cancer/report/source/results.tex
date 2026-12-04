@@ -1,0 +1,125 @@
+% Written automatically by the notebook. Do not edit by hand.
+\setres{n_samples}{569}
+\setres{n_features}{30}
+\setres{n_malig}{212}
+\setres{n_benign}{357}
+\setres{pct_malig}{37.3}
+\setres{n_missing}{0}
+\setres{n_dup}{0}
+\setres{n_corr_pairs}{21}
+\setres{r_radius_perim}{0.998}
+\setres{r_radius_area}{0.987}
+\setres{n_train}{455}
+\setres{n_test}{114}
+\setres{n_test_malig}{42}
+\setres{lr_params}{C=1}
+\setres{lr_grid}{C=\{0.01, 0.1, 1, 10, 100\}}
+\setres{lr_cvf1}{0.964}
+\setres{lr_cvf1sd}{0.021}
+\setres{svm_params}{C=10, gamma=scale}
+\setres{svm_grid}{C=\{0.1, 1, 10, 100\}, gamma=\{scale, 0.001, 0.01, 0.1\}}
+\setres{svm_cvf1}{0.967}
+\setres{svm_cvf1sd}{0.011}
+\setres{knn_params}{n\_neighbors=3, weights=uniform}
+\setres{knn_grid}{n\_neighbors=\{3, 5, 7, 9, 11, 15\}, weights=\{uniform, distance\}}
+\setres{knn_cvf1}{0.963}
+\setres{knn_cvf1sd}{0.025}
+\setres{rf_params}{max\_depth=None, min\_samples\_leaf=1, n\_estimators=500}
+\setres{rf_grid}{n\_estimators=\{200, 500\}, max\_depth=\{None, 5, 10\}, min\_samples\_leaf=\{1, 2, 4\}}
+\setres{rf_cvf1}{0.949}
+\setres{rf_cvf1sd}{0.028}
+\setres{gb_params}{learning\_rate=0.05, max\_depth=2, n\_estimators=300}
+\setres{gb_grid}{n\_estimators=\{100, 300\}, learning\_rate=\{0.05, 0.1\}, max\_depth=\{2, 3\}}
+\setres{gb_cvf1}{0.961}
+\setres{gb_cvf1sd}{0.015}
+\setres{mlp_params}{alpha=0.0001, hidden\_layer\_sizes=(32,)}
+\setres{mlp_grid}{hidden\_layer\_sizes=\{(32,), (64, 32)\}, alpha=\{0.0001, 0.001, 0.01\}}
+\setres{mlp_cvf1}{0.876}
+\setres{mlp_cvf1sd}{0.044}
+\setres{lr_acc}{0.965}
+\setres{lr_prec}{0.975}
+\setres{lr_rec}{0.929}
+\setres{lr_f1}{0.951}
+\setres{lr_auc}{0.996}
+\setres{lr_fn}{3}
+\setres{lr_fp}{1}
+\setres{svm_acc}{0.974}
+\setres{svm_prec}{1.000}
+\setres{svm_rec}{0.929}
+\setres{svm_f1}{0.963}
+\setres{svm_auc}{0.993}
+\setres{svm_fn}{3}
+\setres{svm_fp}{0}
+\setres{knn_acc}{0.939}
+\setres{knn_prec}{0.973}
+\setres{knn_rec}{0.857}
+\setres{knn_f1}{0.911}
+\setres{knn_auc}{0.982}
+\setres{knn_fn}{6}
+\setres{knn_fp}{1}
+\setres{rf_acc}{0.974}
+\setres{rf_prec}{1.000}
+\setres{rf_rec}{0.929}
+\setres{rf_f1}{0.963}
+\setres{rf_auc}{0.994}
+\setres{rf_fn}{3}
+\setres{rf_fp}{0}
+\setres{gb_acc}{0.965}
+\setres{gb_prec}{1.000}
+\setres{gb_rec}{0.905}
+\setres{gb_f1}{0.950}
+\setres{gb_auc}{0.993}
+\setres{gb_fn}{4}
+\setres{gb_fp}{0}
+\setres{mlp_acc}{0.982}
+\setres{mlp_prec}{0.976}
+\setres{mlp_rec}{0.976}
+\setres{mlp_f1}{0.976}
+\setres{mlp_auc}{0.998}
+\setres{mlp_fn}{1}
+\setres{mlp_fp}{1}
+\setres{maj_acc}{0.632}
+\setres{best_name}{SVM (RBF)}
+\setres{best_acc}{0.974}
+\setres{best_prec}{1.000}
+\setres{best_rec}{0.929}
+\setres{best_f1}{0.963}
+\setres{best_auc}{0.993}
+\setres{best_fn}{3}
+\setres{best_fp}{0}
+\setres{best_cvf1}{0.967}
+\setres{thr_cv}{0.687}
+\setres{thr_test}{0.422}
+\setres{t05_prec}{1.000}
+\setres{t05_rec}{0.929}
+\setres{t05_f1}{0.963}
+\setres{t05_acc}{0.974}
+\setres{t05_fn}{3}
+\setres{t05_fp}{0}
+\setres{tcv_prec}{1.000}
+\setres{tcv_rec}{0.929}
+\setres{tcv_f1}{0.963}
+\setres{tcv_acc}{0.974}
+\setres{tcv_fn}{3}
+\setres{tcv_fp}{0}
+\setres{ttest_prec}{0.976}
+\setres{ttest_rec}{0.952}
+\setres{ttest_f1}{0.964}
+\setres{ttest_acc}{0.974}
+\setres{ttest_fn}{2}
+\setres{ttest_fp}{1}
+\setres{prec_cost_test}{0.024}
+\setres{prec_cost_cv}{0.000}
+\setres{lr_top1}{worst texture}
+\setres{lr_top2}{radius error}
+\setres{lr_top3}{worst symmetry}
+\setres{rf_top1}{worst perimeter}
+\setres{rf_top2}{worst area}
+\setres{rf_top3}{worst concave points}
+\setres{n_keep}{21}
+\setres{n_drop}{9}
+\setres{red_cvf1}{0.964}
+\setres{red_f1}{0.976}
+\setres{red_rec}{0.952}
+\setres{red_auc}{0.996}
+\setres{red_acc}{0.982}

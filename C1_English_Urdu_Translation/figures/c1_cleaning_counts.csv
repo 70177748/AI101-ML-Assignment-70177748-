@@ -1,0 +1,7 @@
+step,train,validation
+raw,753913,2000
+remove empty,753913,2000
+remove duplicates,724408,1860
+length ratio <= 3,719690,1829
+<= 30 tokens,432566,1354
+target has Urdu script,431215,1331

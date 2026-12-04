@@ -1,0 +1,11 @@
+model,key,features,params,cv_rmse,cv_rmse_sd,mae,rmse,r2,sec
+Linear Regression,lin,base,--,10.2019,0.1531,8.8953,11.1913,0.5802,1.983
+Polynomial + Ridge,poly,base,"alpha=1, degree=3",6.4823,0.2409,4.6994,6.4805,0.8592,0.5664
+Random Forest,rf,base,"max_depth=None, min_samples_leaf=1, n_estimators=300",5.3582,0.4719,3.5089,5.1931,0.9096,98.7727
+Gradient Boosting,gb,base,"learning_rate=0.05, max_depth=3, n_estimators=1000",4.5867,0.5117,2.8405,4.2518,0.9394,97.3874
+MLP,mlp,base,"alpha=0.01, hidden_layer_sizes=(128, 64), learning_rate_init=0.003",5.3472,0.3558,3.6834,5.4842,0.8992,19.1096
+Linear Regression,lin,eng,--,6.8521,0.1779,5.7686,7.4476,0.8141,0.0809
+Polynomial + Ridge,poly,eng,"alpha=10, degree=3",5.297,0.4017,3.7646,5.458,0.9001,0.616
+Random Forest,rf,eng,"max_depth=None, min_samples_leaf=1, n_estimators=600",5.1458,0.3264,3.3632,4.8719,0.9204,102.8126
+Gradient Boosting,gb,eng,"learning_rate=0.05, max_depth=3, n_estimators=1000",4.4997,0.3417,2.7649,4.3512,0.9365,104.4759
+MLP,mlp,eng,"alpha=0.01, hidden_layer_sizes=(128, 64), learning_rate_init=0.003",4.8191,0.4452,3.1449,4.5561,0.9304,18.4811

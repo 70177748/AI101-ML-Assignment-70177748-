@@ -1,0 +1,111 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{ai101report}
+\newcommand{\StudentName}{Malaika Nawab}
+\newcommand{\RollNo}{70177748}
+\newcommand{\Section}{\rule{1.2cm}{0.4pt}}
+\newcommand{\GitHubUser}{\rule{2cm}{0.4pt}}
+\loadresults
+\begin{document}\sloppy
+\reportheader{B2}{Predicting Wine Critic Scores from Tasting Notes and Metadata}
+
+\section{Introduction}
+WineEnthusiast critics rate wines on a 100-point scale and publish a short tasting note with each score. If the note and a few facts about the bottle predict the score well, a model can rank unrated wines and show which descriptions critics reward. The data mix a numeric field (price), categorical fields (country, province, variety, winery, taster) and free text, and the raw file contains thousands of duplicate reviews. I removed duplicates first, compared a mean baseline with three regressors, ran the metadata/text/combined ablation and measured what duplicates do to the test score. \textbf{Main finding:} Ridge regression on combined features reached test MAE \res{ridge_mae} points and $R^2=\res{ridge_r2}$; the tasting note raised $R^2$ from \res{abl_meta_r2} (metadata only) to \res{abl_comb_r2}.
+
+\section{Problem Statement}
+One example is a review: description $d$ (a few dozen words), price $p$ (USD, sometimes missing) and categorical metadata $c$. Learn $f:(d,p,c)\mapsto y\in[80,100]$, the points awarded. This is supervised regression evaluated by MAE, RMSE and $R^2$ on a held-out test set. Constraints: a narrow, bell-shaped target, a skewed and partly missing price, categories with very many rare values, and duplicate reviews that can leak between splits.
+
+\section{Dataset Used}
+Wine Reviews by Zack Thoutt on Kaggle [1] (the 130k-review CSV), scraped from WineEnthusiast in 2017; licence and terms as stated on the Kaggle page. Columns used: description, price, country, province, variety, winery and taster name; target: points. Cleaning: \textbf{\res{n_dup} exact duplicate rows (\res{pct_dup}\%) were removed before anything else}, leaving \res{n_dedup} reviews. To keep training time short on a free CPU runtime, a random sample of \res{n_samples} de-duplicated reviews (seed 42) was used for all experiments. Missing categories became ``Unknown''; price was log-transformed and median-imputed with a missing indicator (fitted on training data).
+
+\section{Dataset Statistics}
+\begin{table}[h]\centering\footnotesize
+\caption{Dataset statistics.}
+\begin{tabular}{@{}lr@{}}\toprule
+Property & Value\\\midrule
+Reviews: raw / after de-duplication & \res{n_raw} / \res{n_dedup}\\
+Reviews used (random sample, seed 42) & \res{n_samples}\\
+Inputs (numeric / categorical / text) & 1 / 5 / 1\\
+Target range & 80--100 points\\
+Pearson $r$(points, log price) & \res{r_logprice}\\
+Features: metadata / text / combined & \res{n_feat_meta} / \res{n_feat_text} / \res{n_feat_comb}\\
+Train / validation / test & \res{n_train} / \res{n_val} / \res{n_test}\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[h]\centering
+\figfile{b2_eda.png}
+\caption{Points, price and log(price); points vs.\ log(price); top-10 countries; description length vs.\ points.}
+\end{figure}
+Points are roughly bell-shaped around 88. Price is extremely right-skewed, while its logarithm is close to normal and correlates with points at $r=\res{r_logprice}$. Longer descriptions go with higher scores (Fig.~1, bottom right), and the US, France and Italy dominate the data.
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised regression. \textbf{Metadata} features: standardised log(price) with median imputation and a missing indicator, plus one-hot encodings of the top 20 countries, 60 provinces, 80 varieties, 300 wineries and 21 tasters (rare values grouped as ``infrequent''). \textbf{Text} features: TF-IDF of description uni- and bi-grams (15,000 features) plus log word count. Each block is fitted once on the training split and the blocks are stacked for the combined view. Models: a mean-prediction baseline; Ridge regression; a linear SVR; and LightGBM (non-linear interactions between price, origin and words).
+\subsection{Data Split Approach}
+80/10/10 train/validation/test split (seed 42) \emph{after} de-duplication and sampling. Hyper-parameters were chosen by validation RMSE; the test set was used once.
+\subsection{Parameter Settings}
+\begin{table}[h]\centering\scriptsize
+\caption{Hyper-parameter search (validation RMSE) and selected values.}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.9cm}@{}}\toprule
+Model & Search space & Selected\\\midrule
+Mean & none & --\\
+Ridge & alpha $\in\{1, 3, 10\}$ & \res{ridge_params}\\
+Linear SVR & C $\in\{0.05, 0.1\}$; squared $\epsilon$-insensitive loss, $\epsilon=0$ & \res{svr_params}\\
+LightGBM & 400 trees, learning rate 0.1, colsample 0.2, subsample 0.8, early stopping on validation & num\_\allowbreak{}leaves=63, min\_\allowbreak{}child\_\allowbreak{}samples=20\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{Test-set results (points), combined features.}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Model & Val RMSE & MAE & RMSE & $R^2$\\\midrule
+Mean baseline & \res{mean_valrmse} & \res{mean_mae} & \res{mean_rmse} & \res{mean_r2}\\
+Ridge & \res{ridge_valrmse} & \res{ridge_mae} & \res{ridge_rmse} & \res{ridge_r2}\\
+Linear SVR & \res{svr_valrmse} & \res{svr_mae} & \res{svr_rmse} & \res{svr_r2}\\
+LightGBM & \res{gbm_valrmse} & \res{gbm_mae} & \res{gbm_rmse} & \res{gbm_r2}\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[h]\centering
+\figfile{b2_residuals.png}
+\caption{Predicted vs.\ true points and residuals of Ridge (test).}
+\end{figure}
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{5pt}
+\caption{Ablation with Ridge (alpha=3), test set.}
+\begin{tabular}{@{}lccc@{}}\toprule
+Features & MAE & RMSE & $R^2$\\\midrule
+Metadata only & \res{abl_meta_mae} & \res{abl_meta_rmse} & \res{abl_meta_r2}\\
+Text only & \res{abl_text_mae} & \res{abl_text_rmse} & \res{abl_text_r2}\\
+Combined & \res{abl_comb_mae} & \res{abl_comb_rmse} & \res{abl_comb_r2}\\\bottomrule
+\end{tabular}\end{table}
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{Ridge by points band (test).}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Band & $n$ & mean true & mean pred. & MAE\\\midrule
+80--84 & \res{band0_n} & \res{band0_true} & \res{band0_pred} & \res{band0_mae}\\
+85--89 & \res{band1_n} & \res{band1_true} & \res{band1_pred} & \res{band1_mae}\\
+90--94 & \res{band2_n} & \res{band2_true} & \res{band2_pred} & \res{band2_mae}\\
+95--100 & \res{band3_n} & \res{band3_true} & \res{band3_pred} & \res{band3_mae}\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Analysis}
+\textbf{What does the tasting note add?} Metadata alone gives $R^2=\res{abl_meta_r2}$, the note alone \res{abl_text_r2}, and both together \res{abl_comb_r2}; adding the note cuts RMSE from \res{abl_meta_rmse} to \res{abl_comb_rmse} points. Price says how ambitious a wine is; the note records how the critic actually experienced it, which is much closer to the score. All three learned models are within 0.03 RMSE of each other, so the signal is mostly linear in the TF-IDF features and Ridge, the simplest, was selected on validation.
+
+\textbf{Words that move the score.} The largest positive Ridge coefficients belong to \emph{\res{words_up}}; the most negative to \emph{\res{words_down}} (notebook figure \texttt{b2\_\allowbreak{}ridge\_\allowbreak{}words}). Critics reward vocabulary of intensity, complexity and length of finish, and punish words describing something missing or unbalanced (``lacks'', ``thin'', ``simple'', ``sugary'').
+
+\textbf{Why the extremes are predicted worst.} MAE is \res{band0_mae} for 80--84 and \res{band3_mae} for 95--100, against \res{band1_mae} for 85--89. Predictions are pulled toward the centre: wines that truly average \res{band0_true} are predicted \res{band0_pred}, and \res{band3_true}-point wines only \res{band3_pred}. This is \emph{regression to the mean}: a squared-error model predicts the conditional mean, and when the features explain only part of the variance, the best guess for an extreme wine shrinks toward the overall average. Extremes are also rare (\res{band3_n} test wines above 94), so there is little evidence for them.
+
+\textbf{Without de-duplication.} The same pipeline on a 30k sample of the \emph{raw} file found \res{leak_pct}\% of test descriptions also present in training; Ridge then scored MAE \res{raw_ridge_mae} and $R^2=\res{raw_ridge_r2}$, practically the same as after de-duplication (\res{ridge_mae}, \res{ridge_r2}). Sampling 30k of 130k rows makes it unlikely that both copies of a duplicate are drawn, so the leak is small here. On the full file, where \res{pct_dup}\% of rows are duplicates, many more test reviews would have an exact copy in training and the test score would overstate performance on new wines; removing duplicates before splitting is therefore still required.
+
+\textbf{Limitations.} A 30k sample instead of all 120k reviews; TF-IDF ignores word order and negation; scores reflect individual tasters' styles.
+
+\section{Conclusion}
+The tasting note carries most of the signal, price and origin add some, and a regularised linear model on both predicts within about 1.2 points on average. Next: train on the full data, add transformer sentence embeddings and a per-taster offset.
+
+\section*{AI Use Disclosure}
+I used generative AI tools (Claude, Anthropic, Claude Opus 5.5) to generate the first version of the notebook code and a draft of this report's text, including the analysis paragraphs; the notebook was later simplified into a faster version (smaller sample, fewer features) before I ran it. The following parts were generated or substantially assisted by AI: all notebook cells and report sections 1--7. I verified this content by running the notebook from top to bottom myself and checking that every number in this report matches the notebook's displayed outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+{\footnotesize
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{wine} Z. Thoutt, ``Wine Reviews,'' Kaggle, 2017. \url{https://www.kaggle.com/datasets/zynicide/wine-reviews}
+\bibitem{sklearn} F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \emph{JMLR}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{lgbm} G. Ke et al., ``LightGBM: A highly efficient gradient boosting decision tree,'' \emph{NeurIPS}, 2017.
+\end{thebibliography}}
+\end{document}

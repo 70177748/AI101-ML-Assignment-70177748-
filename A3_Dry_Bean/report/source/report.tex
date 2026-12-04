@@ -1,0 +1,109 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{ai101report}
+\newcommand{\StudentName}{Malaika Nawab}
+\newcommand{\RollNo}{70177748}
+\newcommand{\Section}{\rule{1.2cm}{0.4pt}}
+\newcommand{\GitHubUser}{\rule{2cm}{0.4pt}}
+\loadresults
+\begin{document}\sloppy
+\reportheader{A3}{Dry Bean Variety Recognition from Shape Features}
+
+\section{Introduction}
+Seed companies must deliver pure lots of a single bean variety, and sorting by eye is slow and inconsistent. A camera system can measure each grain's shape, and a classifier can assign the variety for automated sorting. Seven varieties are involved; some look very similar, and the classes are imbalanced. I compared six classifiers tuned on a validation set, studied class weighting, and measured how much of the shape information survives a PCA projection. \textbf{Main finding:} the \res{best_name}, chosen by validation macro-F1, reached a test macro-F1 of \res{best_mf1} (accuracy \res{best_acc}); most remaining errors come from the \res{conf1} pair.
+
+\section{Problem Statement}
+Given $\mathbf{x}\in\mathbb{R}^{16}$, twelve geometric features and four shape factors of one bean image, learn $f:\mathbf{x}\mapsto y\in\{$Barbunya, Bombay, Cali, Dermason, Horoz, Seker, Sira$\}$. This is supervised multi-class classification evaluated by macro-F1 (each variety weighted equally), with accuracy and weighted-F1 also reported. Constraints: class imbalance (largest/smallest = \res{imb_ratio}) and highly redundant features.
+
+\section{Dataset Used}
+Dry Bean Dataset, UCI ML Repository (id 602) [1], licence CC BY 4.0, from Koklu and Ozkan [2]. Images of 13,611 grains were taken with a high-resolution camera; after segmentation, 12 dimensions (area, perimeter, major/minor axis length, aspect ratio, eccentricity, convex area, equivalent diameter, extent, solidity, roundness, compactness) and 4 shape factors were computed. The target is the variety. There are \res{n_missing} missing values. I removed \res{n_dup} exact duplicate rows before splitting, leaving \res{n_samples}.
+
+\section{Dataset Statistics}
+\begin{table}[h]\centering\footnotesize
+\caption{Dataset statistics.}
+\begin{tabularx}{\columnwidth}{@{}X>{\raggedleft\arraybackslash}p{0.42\columnwidth}@{}}\toprule
+Property & Value\\\midrule
+Samples (after removing duplicates) & \res{n_samples}\\
+Features (numeric / categorical / text) & \res{n_features} / 0 / 0\\
+Classes & 7\\
+Largest / smallest class & \res{largest} (\res{cnt_DERMASON}) / \res{smallest} (\res{cnt_BOMBAY})\\
+Other classes & Sira \res{cnt_SIRA}, Seker \res{cnt_SEKER}, Horoz \res{cnt_HOROZ},\\
+ & Cali \res{cnt_CALI}, Barbunya \res{cnt_BARBUNYA}\\
+Feature pairs with $|r|>0.9$ & \res{n_corr_pairs}\\
+Missing values & \res{n_missing}\\
+Train / validation / test & \res{n_train} / \res{n_val} / \res{n_test}\\\bottomrule
+\end{tabularx}\end{table}
+\begin{figure}[h]\centering
+\figfile{a3_eda_box.pdf}
+\caption{Class counts and per-class box plots of the five most discriminative features (ANOVA $F$).}
+\end{figure}
+The five most discriminative features by ANOVA $F$ are \emph{\res{top1}}, \emph{\res{top2}}, \emph{\res{top3}}, \emph{\res{top4}} and \emph{\res{top5}}. Size features are almost interchangeable (\res{n_corr_pairs} pairs with $|r|>0.9$). Bombay beans are much larger than all others and separate cleanly in the 2-D PCA projection (notebook), while Sira, Dermason and Seker overlap.
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised 7-class classification. Models: multinomial Logistic Regression (linear baseline); SVM with RBF kernel and $k$-NN (non-linear, distance-based, need scaling); Random Forest and Histogram Gradient Boosting (tree ensembles); and an MLP. Inputs are standardised with a scaler fitted on the training split only.
+\subsection{Data Split Approach}
+Stratified 70/15/15 train/validation/test split (seed 42) after de-duplication. Each hyper-parameter combination was trained on the training split and scored by macro-F1 on the validation split; the best model per family and the best family were chosen on validation. The test split was used once. PCA for the dimensionality study was also fitted on the training split only.
+\subsection{Parameter Settings}
+\begin{table}[h]\centering\scriptsize
+\caption{Hyper-parameter search (validation macro-F1) and selected values.}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.3cm}@{}}\toprule
+Model & Search space & Selected\\\midrule
+LogReg & \res{lr_grid} & \res{lr_params}\\
+SVM (RBF) & \res{svm_grid} & \res{svm_params}\\
+$k$-NN & \res{knn_grid} & \res{knn_params}\\
+Rand.\ Forest & 300 trees; \res{rf_grid} & \res{rf_params}\\
+Hist.\ GB & 300 iterations; \res{gb_grid} & \res{gb_params}\\
+MLP & \res{mlp_grid}; Adam, no early stop & \res{mlp_params}\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{Validation macro-F1 and test-set results.}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Model & Val mF1 & Test acc & Test mF1 & Test wF1\\\midrule
+LogReg & \res{lr_valf1} & \res{lr_acc} & \res{lr_mf1} & \res{lr_wf1}\\
+SVM (RBF) & \res{svm_valf1} & \res{svm_acc} & \res{svm_mf1} & \res{svm_wf1}\\
+$k$-NN & \res{knn_valf1} & \res{knn_acc} & \res{knn_mf1} & \res{knn_wf1}\\
+Rand.\ Forest & \res{rf_valf1} & \res{rf_acc} & \res{rf_mf1} & \res{rf_wf1}\\
+Hist.\ GB & \res{gb_valf1} & \res{gb_acc} & \res{gb_mf1} & \res{gb_wf1}\\
+MLP & \res{mlp_valf1} & \res{mlp_acc} & \res{mlp_mf1} & \res{mlp_wf1}\\\bottomrule
+\end{tabular}\end{table}
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\caption{Per-class test precision / recall of \res{best_name}.}
+\begin{tabular}{@{}lccccccc@{}}\toprule
+ & Barb. & Bomb. & Cali & Derm. & Horoz & Seker & Sira\\\midrule
+P & \res{pc_BARBUNYA_p} & \res{pc_BOMBAY_p} & \res{pc_CALI_p} & \res{pc_DERMASON_p} & \res{pc_HOROZ_p} & \res{pc_SEKER_p} & \res{pc_SIRA_p}\\
+R & \res{pc_BARBUNYA_r} & \res{pc_BOMBAY_r} & \res{pc_CALI_r} & \res{pc_DERMASON_r} & \res{pc_HOROZ_r} & \res{pc_SEKER_r} & \res{pc_SIRA_r}\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[h]\centering
+\figfile[0.75\linewidth]{a3_cm.pdf}
+\caption{Test confusion matrix of the best model.}
+\end{figure}
+\begin{figure}[h]\centering
+\figfile[0.72\linewidth]{a3_pca_k.pdf}
+\caption{Macro-F1 of the best model trained on the first $k$ PCA components.}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Which varieties are confused, and why?} The most confused pairs (errors in both directions) are \res{conf1} (\res{conf1_n} test beans), \res{conf2} (\res{conf2_n}) and \res{conf3} (\res{conf3_n}). The density plots of the top features for the first pair (notebook, \texttt{a3\_\allowbreak{}confused\_\allowbreak{}pair}) overlap heavily: these varieties have similar size and roundness, so shape alone cannot always separate them. Bombay, which is far larger than any other variety, is almost never confused.
+
+\textbf{Class weighting.} For logistic regression, test macro-F1 was \res{imb_lr_none_mf1} without and \res{imb_lr_bal_mf1} with \texttt{class\_\allowbreak{}weight=\allowbreak{}'balanced'} (accuracy \res{imb_lr_none_acc} vs.\ \res{imb_lr_bal_acc}); for the SVM, \res{imb_svm_none_mf1} vs.\ \res{imb_svm_bal_mf1} (accuracy \res{imb_svm_none_acc} vs.\ \res{imb_svm_bal_acc}). Weighting raises the cost of errors on small classes, which tends to help their recall at the expense of the large Dermason class. Here weighting did not help: logistic regression lost slightly on both metrics and the SVM did not change, because the imbalance is moderate and the smallest class (Bombay) is perfectly separable anyway.
+
+\textbf{How many PCA components are needed?} With $k=2,4,8,16$ components (explaining \res{pca2_var}, \res{pca4_var}, \res{pca8_var} and \res{pca16_var}\% of variance) the best model scored macro-F1 \res{pca2_mf1}, \res{pca4_mf1}, \res{pca8_mf1} and \res{pca16_mf1}. The smallest $k$ reaching 98\% of the best macro-F1 is $k=\res{k98}$. Because the 16 features are so redundant, a handful of directions holds almost all the class information.
+
+\textbf{Limitations.} Features come from a single imaging setup; the confusable varieties may need colour or texture, not just shape; one fixed split.
+
+\section{Conclusion}
+Standardised shape features separate the seven varieties well with a tuned non-linear model, and most errors concentrate in one or two look-alike pairs. The data are low-dimensional in practice, as PCA shows. Next: add colour features, and use cost-sensitive thresholds for the confusable pairs.
+
+\section*{AI Use Disclosure}
+I used Claude (Anthropic, Claude Opus 5.5) to generate the first version of the notebook code and a draft of this report's text, including the analysis paragraphs, which were written from my notebook outputs. The following parts were generated or substantially assisted by AI: all notebook cells and report sections 1--7. I verified this content by running the notebook from top to bottom myself, checking that every number in this report is read from the results file written by that run, and reading the library documentation for the methods used. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+{\footnotesize
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{uci602} ``Dry Bean Dataset,'' UCI ML Repository, 2020. \url{https://doi.org/10.24432/C50S4B}
+\bibitem{koklu} M. Koklu, I. A. Ozkan, ``Multiclass classification of dry beans using computer vision and machine learning techniques,'' \emph{Computers and Electronics in Agriculture}, 174, 105507, 2020.
+\bibitem{sklearn} F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \emph{JMLR}, vol. 12, pp. 2825--2830, 2011.
+\end{thebibliography}}
+\end{document}

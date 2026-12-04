@@ -1,0 +1,65 @@
+% ai101report.sty -- two-column report style for the AI-101 ML assignment
+% Matches the layout of Report_Template_Two_Column (A4, 10pt, two columns).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ai101report}[2026/11/30 AI-101 report style]
+
+\RequirePackage[a4paper,top=1.6cm,bottom=1.7cm,left=1.5cm,right=1.5cm,columnsep=0.6cm]{geometry}
+\RequirePackage[T1]{fontenc}
+\IfFileExists{newtxtext.sty}{\RequirePackage{newtxtext,newtxmath}}{\RequirePackage{mathptmx}\RequirePackage{amssymb}}
+\RequirePackage{microtype}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{amsmath}
+\RequirePackage{xcolor}
+\RequirePackage[font=small,labelfont=bf,skip=3pt]{caption}
+\RequirePackage[compact]{titlesec}
+\RequirePackage{enumitem}
+\setlist{noitemsep,topsep=2pt,leftmargin=*}
+\RequirePackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\definecolor{uolblue}{RGB}{0,51,102}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+
+\titleformat{\section}{\normalfont\large\bfseries\color{uolblue}}{\thesection.}{0.4em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.4em}{}
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\titlespacing*{\subsection}{0pt}{4pt}{1pt}
+
+\pagestyle{plain}
+\graphicspath{{../../figures/}{figures/}{../figures/}}
+
+% ---------- numbers written by the notebook (results.tex) ----------
+\newcommand{\setres}[2]{\expandafter\def\csname ai@res@#1\endcsname{#2}}
+\newcommand{\res}[1]{\ifcsname ai@res@#1\endcsname\csname ai@res@#1\endcsname\else\textcolor{red}{\textbf{??}}\fi}
+\newcommand{\loadresults}{\IfFileExists{results.tex}{\input{results.tex}}{}}
+
+% ---------- things the student must write after looking at outputs ----------
+\newcommand{\todo}[1]{\par\noindent\textcolor{red}{\fbox{\parbox{0.95\linewidth}{\footnotesize\textbf{TODO:} #1}}}}
+\newcommand{\todoi}[1]{\textcolor{red}{[\textbf{TODO:} #1]}}
+
+% ---------- figure that shows a placeholder until the notebook has run ----------
+\newcommand{\figfile}[2][\linewidth]{%
+  \IfFileExists{../../figures/#2}{\includegraphics[width=#1]{#2}}{%
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{#2}}{%
+  \fbox{\parbox[c][2.6cm][c]{0.9\linewidth}{\centering\footnotesize\textcolor{red}{Run the notebook to create\\ \texttt{figures/\detokenize{#2}}}}}}}}
+
+% ---------- header block ----------
+\newcommand{\reportheader}[2]{%
+  \twocolumn[{%
+  \begin{center}
+  {\scriptsize\scshape The University of Lahore \textbullet\ Department of Intelligent Systems \textbullet\ AI-101 Introduction to Artificial Intelligence}\\[3pt]
+  {\Large\bfseries Task #1: #2}\\[4pt]
+  {\small \StudentName\quad$|$\quad Roll No.\ \RollNo\quad$|$\quad Section \Section}\\[2pt]
+  {\footnotesize Repository: \texttt{github.com/\GitHubUser/AI101-ML-Assignment-\RollNo}\quad$|$\quad Instructor: Dr.\ Muhammad Awais, AI Architect}
+  \end{center}
+  \vspace{2pt}\hrule\vspace{6pt}}]}
+\endinput
+
+\setlength{\emergencystretch}{3em}
+\AtBeginDocument{\sloppy}
+\usepackage[htt]{hyphenat}

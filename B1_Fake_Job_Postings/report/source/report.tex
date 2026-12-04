@@ -1,0 +1,104 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{ai101report}
+\newcommand{\StudentName}{Malaika Nawab}
+\newcommand{\RollNo}{70177748}
+\newcommand{\Section}{\rule{1.2cm}{0.4pt}}
+\newcommand{\GitHubUser}{\rule{2cm}{0.4pt}}
+\loadresults
+\begin{document}\sloppy
+\reportheader{B1}{Detecting Fraudulent Job Postings}
+
+\section{Introduction}
+Fake job advertisements are used to collect personal data or advance fees from job seekers, and they damage the job boards that host them. Only about one posting in twenty is fraudulent, so a filter must find rare cases without burying moderators in false alarms. Each posting combines free text with categorical fields and binary flags. I built structured and TF-IDF text features in one leakage-free pipeline, compared four classifiers with class weighting and a validation-tuned threshold, and ran the required structured/text/combined ablation. \textbf{Main finding:} the \res{best_name}, chosen by validation PR-AUC, reached fraud-class F1 \res{best_f1} and PR-AUC \res{best_prauc} on the test set; combining text and structured features changed F1 by \res{abl_gain_f1} over the better single view.
+
+\section{Problem Statement}
+One example is a job posting: five text fields (title, company profile, description, requirements, benefits), categorical fields (employment type, experience, education, industry, function, location) and three flags (telecommuting, company logo, screening questions). Learn $f:\mathbf{x}\mapsto y\in\{0,1\}$ where $y=1$ is \emph{fraudulent}. This is supervised binary classification with severe imbalance (\res{pct_fraud}\% positives). Success metrics: precision, recall and F1 of the fraud class and PR-AUC; ROC-AUC is also reported. Accuracy is not informative here.
+
+\section{Dataset Used}
+EMSCAD (Employment Scam Aegean Dataset) [1], published by the University of the Aegean and distributed on Kaggle as \emph{Real or Fake Job Posting Prediction} [2] (licence as listed on the Kaggle page). It contains real advertisements from the Workable platform (2012--2014), annotated by Workable staff. Cleaning: \res{n_dup} exact duplicates (ignoring \texttt{job\_\allowbreak{}id}) were removed, leaving \res{n_samples} postings. Missing text was replaced by an empty string and flagged; missing categories became ``missing''; the country was taken from the first part of \texttt{location}. Text was lower-cased, and the dataset's \texttt{\#URL\_\allowbreak{}\dots\#}, e-mail and phone placeholders, other URLs and non-letters were removed.
+
+\section{Dataset Statistics}
+\begin{table}[h]\centering\footnotesize
+\caption{Dataset statistics.}
+\begin{tabular}{@{}lr@{}}\toprule
+Property & Value\\\midrule
+Postings (after removing duplicates) & \res{n_samples}\\
+Inputs (flags / categorical / text) & 3 / 6 / 5\\
+Fraudulent & \res{n_fraud} (\res{pct_fraud}\%)\\
+Mean missing rate over columns & \res{miss_overall}\%\\
+Missing salary / company profile & \res{miss_salary}\% / \res{miss_profile}\%\\
+Median words (real / fraud) & \res{words_real} / \res{words_fraud}\\
+Features: structured / text (TF-IDF) & \res{n_feat_struct} / \res{n_feat_text}\\
+Train / validation / test & \res{n_train} / \res{n_val} / \res{n_test}\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[h]\centering
+\figfile{b1_eda.pdf}
+\caption{Missing values per column, text length per class, and fraud rate by company logo and by employment type.}
+\end{figure}
+Missing data are widespread (salary is missing in \res{miss_salary}\% of postings). Postings without a company logo are fraudulent \res{fraud_nologo}\% of the time, against \res{fraud_logo}\% with a logo, and the highest fraud rate by employment type is \res{et_top_rate}\% (\res{et_top}).
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised binary classification. Structured features: 3 flags, 8 missingness indicators, log character and word counts of each text field (all min-max scaled), and one-hot encodings of the 25 most frequent values of each categorical field (rarer values grouped). Text features: TF-IDF of word uni- and bi-grams (20,000 features, $\text{min\_df}=2$, sub-linear TF). All are combined in a \texttt{ColumnTransformer} fitted on the training split only. Models: Logistic Regression (strong linear baseline for sparse text), Linear SVM, Complement Naive Bayes (designed for imbalanced text), and \res{gbm_name} (non-linear trees).
+\subsection{Data Split Approach}
+Stratified 70/15/15 train/validation/test split (seed 42). Imbalance is handled with class weights (\texttt{class\_\allowbreak{}weight=\allowbreak{}'balanced'}, or \texttt{scale\_\allowbreak{}pos\_\allowbreak{}weight} for LightGBM) computed from the training split; no resampling touches validation or test. Hyper-parameters were chosen by validation PR-AUC, and the decision threshold was set to maximise validation F1. The test set was used once.
+\subsection{Parameter Settings}
+\begin{table}[h]\centering\scriptsize
+\caption{Hyper-parameter search (validation PR-AUC), selected values and validation-tuned threshold.}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.6cm}c@{}}\toprule
+Model & Search space & Selected & Thr.\\\midrule
+LogReg & \res{lr_grid}; balanced, liblinear & \res{lr_params} & \res{lr_threshold}\\
+Linear SVM & \res{svm_grid}; balanced & \res{svm_params} & \res{svm_threshold}\\
+Compl.\ NB & \res{cnb_grid} & \res{cnb_params} & \res{cnb_threshold}\\
+\res{gbm_name} & \res{gbm_grid}; 400 trees, lr 0.05, colsample 0.3 & \res{gbm_params} & \res{gbm_threshold}\\\bottomrule
+\end{tabularx}\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+\caption{Test-set results for the fraud class (combined features).}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+Model & Prec & Rec & F1 & PR-AUC & ROC-AUC & Acc\\\midrule
+LogReg & \res{lr_precision} & \res{lr_recall} & \res{lr_f1} & \res{lr_prauc} & \res{lr_rocauc} & \res{lr_acc}\\
+Linear SVM & \res{svm_precision} & \res{svm_recall} & \res{svm_f1} & \res{svm_prauc} & \res{svm_rocauc} & \res{svm_acc}\\
+Compl.\ NB & \res{cnb_precision} & \res{cnb_recall} & \res{cnb_f1} & \res{cnb_prauc} & \res{cnb_rocauc} & \res{cnb_acc}\\
+\res{gbm_name} & \res{gbm_precision} & \res{gbm_recall} & \res{gbm_f1} & \res{gbm_prauc} & \res{gbm_rocauc} & \res{gbm_acc}\\\midrule
+Always ``real'' & -- & 0.000 & 0.000 & pos.\ rate & 0.500 & \res{maj_acc}\\\bottomrule
+\end{tabular}\end{table}
+\begin{table}[h]\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{Ablation with \res{best_name} (each view re-tuned on validation).}
+\begin{tabular}{@{}lccccc@{}}\toprule
+Features & Prec & Rec & F1 & PR-AUC & ROC-AUC\\\midrule
+Structured only & \res{abl_structured_precision} & \res{abl_structured_recall} & \res{abl_structured_f1} & \res{abl_structured_prauc} & \res{abl_structured_rocauc}\\
+Text only & \res{abl_text_precision} & \res{abl_text_recall} & \res{abl_text_f1} & \res{abl_text_prauc} & \res{abl_text_rocauc}\\
+Combined & \res{abl_combined_precision} & \res{abl_combined_recall} & \res{abl_combined_f1} & \res{abl_combined_prauc} & \res{abl_combined_rocauc}\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[h]\centering
+\figfile{b1_cm_pr.pdf}
+\caption{Confusion matrix of the best model and precision--recall curves (test set).}
+\end{figure}
+
+\subsection{Analysis}
+\textbf{Why accuracy is a poor metric.} A model that always predicts ``real'' scores \res{maj_acc} accuracy while catching no fraud at all. Accuracy is dominated by the majority class; precision, recall and PR-AUC describe the minority class that the filter exists for. The PR-AUC of a random classifier equals the positive rate (\res{pct_fraud}\%), which makes it a much harder baseline to look good against.
+
+\textbf{Does combining views help?} With the same model, F1 was \res{abl_structured_f1} (structured), \res{abl_text_f1} (text) and \res{abl_combined_f1} (combined); PR-AUC was \res{abl_structured_prauc}, \res{abl_text_prauc} and \res{abl_combined_prauc}. Combining changes F1 by \res{abl_gain_f1} and PR-AUC by \res{abl_gain_prauc} relative to the better single view. The two views carry different evidence: text captures the wording of a scam, while structured fields capture how carefully the advert was filled in.
+
+\textbf{Indicative features.} The n-grams with the largest positive logistic coefficients are \emph{\res{top_ngrams}}; the strongest structured signals are \emph{\res{top_struct}} (Fig.\ \texttt{b1\_\allowbreak{}coefs} in the notebook). The best model produced \res{n_fp} false positives on the test set: \res{fp_nologo_pct}\% of them have no company logo and \res{fp_noprofile_pct}\% have no company profile, i.e.\ genuine but carelessly written adverts that look like scams on exactly the cues the model relies on.
+Two examples: an \emph{Office PA/Receptionist} post in Brentwood, TN (score 0.96) and a \emph{Teaching Assistant} post in Jacksonville, FL (0.75) both have no logo and no company profile, and the second has an almost empty description, which is exactly the pattern of many scams. A Malaysian oil-and-gas technician advert (0.56) was also flagged, matching the strong \emph{Oil \& Energy} signal the model learned from fraudulent postings.
+
+\textbf{Limitations.} Labels come from one platform and period; scammers adapt their wording; with only \res{n_test_fraud} fraudulent test postings, F1 has wide uncertainty.
+
+\section{Conclusion}
+With class weighting and a validation-tuned threshold, the \res{best_name} reached fraud recall \res{best_recall} at precision \res{best_precision}; the threshold must be tuned for the minority class rather than left at 0.5. Next: sentence embeddings, calibrated probabilities, and a moderator-facing threshold chosen by cost.
+
+\section*{AI Use Disclosure}
+I used Claude (Anthropic, Claude Opus 5.5) to generate the first version of the notebook code and a draft of this report's text, including the analysis paragraphs, which were written from my notebook outputs. The following parts were generated or substantially assisted by AI: all notebook cells and report sections 1--7. I verified this content by running the notebook from top to bottom myself, checking that every number in this report is read from the results file written by that run, and reading the library documentation for the methods used. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+{\footnotesize
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{emscad} S. Vidros, C. Kolias, G. Kambourakis, L. Akoglu, ``Automatic detection of online recruitment frauds: Characteristics, methods, and a public dataset,'' \emph{Future Internet}, 9(1), 6, 2017.
+\bibitem{kaggle} S. Bansal, ``Real / Fake Job Posting Prediction,'' Kaggle, 2020. \url{https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction}
+\bibitem{sklearn} F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \emph{JMLR}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{lgbm} G. Ke et al., ``LightGBM: A highly efficient gradient boosting decision tree,'' \emph{NeurIPS}, 2017.
+\end{thebibliography}}
+\end{document}

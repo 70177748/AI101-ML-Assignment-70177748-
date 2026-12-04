@@ -1,0 +1,99 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{ai101report}
+\newcommand{\StudentName}{Malaika Nawab}
+\newcommand{\RollNo}{70177748}
+\newcommand{\Section}{\rule{1.2cm}{0.4pt}}
+\newcommand{\GitHubUser}{\rule{2cm}{0.4pt}}
+\loadresults
+\begin{document}\sloppy
+\reportheader{C2}{Abstractive Summarisation of BBC News Articles}
+
+\section{Introduction}
+Readers and editors face far more news than they can read; a one-sentence summary tells them whether an article is worth opening. XSum is a hard test of this: its summaries are the introductory sentences written by BBC journalists, and they rarely copy text from the article, so a system must \emph{rewrite} rather than extract. I compared a Lead-1 baseline, an attention-based GRU encoder--decoder trained from scratch, and a fine-tuned \texttt{t5-\allowbreak{}small}. \textbf{Main finding:} fine-tuned T5 reached ROUGE-1/2/L of \res{m2_rouge1}/\res{m2_rouge2}/\res{m2_rougeL}, against \res{lead_rouge1}/\res{lead_rouge2}/\res{lead_rougeL} for Lead-1 and \res{m1_rouge1}/\res{m1_rouge2}/\res{m1_rougeL} for the model trained from scratch.
+
+\section{Problem Statement}
+Given an article $x=(x_1,\dots,x_S)$, generate a one-sentence summary $y=(y_1,\dots,y_T)$ by learning $p(y\mid x)=\prod_t p(y_t\mid y_{<t},x)$. This is supervised sequence-to-sequence learning (text $\rightarrow$ text), evaluated by ROUGE-1, ROUGE-2 and ROUGE-L F1 against the reference summary. Constraints: long inputs that must be truncated, highly abstractive targets, and a limited GPU budget.
+
+\section{Dataset Used}
+XSum (Extreme Summarisation) [1], Hugging Face \texttt{EdinburghNLP/\allowbreak{}xsum}: \res{full_train} / \res{full_val} / \res{full_test} BBC articles (2010--2017), each paired with its professionally written introductory sentence. To fit a free Kaggle GPU session, I drew \res{n_train} training, \res{n_val} validation and \res{n_test} test articles from the official splits with seed 42 (the brief suggests 20k/1k/1k; this is a smaller, documented sample). No further cleaning was applied. Tokenisation: lower-cased words and punctuation for Model 1; T5's SentencePiece tokenizer for Model 2.
+
+\section{Dataset Statistics}
+\begin{table}[h]\centering\footnotesize
+\caption{Statistics of the training sample (words).}
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & Mean & Median & 95th pct.\\\midrule
+Article length & \res{doc_len_mean} & \res{doc_len_median} & \res{doc_len_p95}\\
+Summary length & \res{sum_len_mean} & \res{sum_len_median} & \res{sum_len_p95}\\\midrule
+\multicolumn{3}{@{}l}{Model 1 vocabulary} & 15,000 + 4 special\\
+\multicolumn{3}{@{}l}{Train / validation / test} & \res{n_train} / \res{n_val} / \res{n_test}\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[h]\centering
+\figfile{c2_lengths.png}
+\caption{Article and summary lengths (training sample); red line = Model 1 truncation at 250 tokens.}
+\end{figure}
+Articles are long and skewed (median \res{doc_len_median} words, 95th percentile \res{doc_len_p95}), while summaries are a single sentence of about \res{sum_len_median} words, i.e.\ roughly 15$\times$ compression.
+
+\section{Methodology}
+\subsection{Learning Setting}
+\textbf{Baseline:} Lead-1, the first sentence of the article. \textbf{Model 1} (trained from scratch): word-level bidirectional GRU encoder and GRU decoder with Bahdanau attention [2]; article truncated to 250 tokens, summary to 30; teacher forcing; greedy decoding. \textbf{Model 2}: \texttt{t5-\allowbreak{}small} [3], pretrained on a large corpus with a multi-task mixture that already includes summarisation, fine-tuned with the prefix ``summarize:'', inputs truncated to 256 tokens; beam search (2 beams) with \texttt{no\_\allowbreak{}repeat\_\allowbreak{}ngram\_\allowbreak{}size=\allowbreak{}3}.
+\subsection{Data Split Approach}
+Official XSum splits, sub-sampled with seed 42. The Model 1 vocabulary was built from training articles and summaries only. Validation loss tracked both models; the \res{n_test} test articles were used once for scoring.
+\subsection{Parameter Settings}
+\begin{table}[h]\centering\scriptsize
+\caption{Model settings.}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+Model & Settings\\\midrule
+Model 1 & vocab 15,004; embedding 64; Bi-GRU encoder 128/direction; GRU decoder 128; dropout 0.3; \res{m1_params}M params; Adam lr 0.002; batch 128; grad.\ clip 1.0; 5 epochs, early stopping patience 2\\
+Model 2 & \texttt{t5-\allowbreak{}small}; AdamW lr $3\times10^{-4}$, weight decay 0.01, warm-up 5\%; batch 16; 1 epoch; fp32; source 256 / target 48 tokens\\\bottomrule
+\end{tabularx}\end{table}
+Hardware: \res{hardware} on \res{platform}.
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{ROUGE F1 ($\times100$) on \res{n_test} test articles and mean output length in words.}
+\begin{tabular}{@{}lcccc@{}}\toprule
+System & R-1 & R-2 & R-L & Words\\\midrule
+Lead-1 & \res{lead_rouge1} & \res{lead_rouge2} & \res{lead_rougeL} & \res{lead_len}\\
+Model 1 (GRU+att.) & \res{m1_rouge1} & \res{m1_rouge2} & \res{m1_rougeL} & \res{m1_len}\\
+Model 2 (T5 fine-tuned) & \res{m2_rouge1} & \res{m2_rouge2} & \res{m2_rougeL} & \res{m2_len}\\\midrule
+\multicolumn{5}{@{}l}{\emph{T5 with input cut to $L$ tokens (first 100 test articles)}}\\
+$L=128$ & \res{trunc128_rouge1} & \res{trunc128_rouge2} & \res{trunc128_rougeL} & \\
+$L=256$ & \res{trunc256_rouge1} & \res{trunc256_rouge2} & \res{trunc256_rougeL} & \\
+$L=512$ & \res{trunc512_rouge1} & \res{trunc512_rouge2} & \res{trunc512_rougeL} & \\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[h]\centering
+\figfile{c2_loss.png}
+\caption{Training and validation loss of both models.}
+\end{figure}
+\begin{table}[h]\centering\scriptsize
+\caption{Example (Bramall Hall test article). More are in the notebook.}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+Reference & A Tudor manor house has reopened following a \pounds2.2m makeover.\\
+Model 1 & a man has been found guilty of the uk of the uk of the uk of the uk \dots\\
+Model 2 & A total of 1,400 tickets have been sold out for the opening weekend of the town's historic manor.\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Analysis}
+\textbf{Why Lead-1 is weak on XSum.} On CNN/DailyMail the first sentence is a strong baseline because those summaries are extractive and news is written ``inverted pyramid''. In XSum the introductory sentence was removed from the article and became the reference, so the remaining first sentence usually describes a detail rather than the gist; copying it reaches only \res{lead_rouge2} ROUGE-2.
+
+\textbf{Hallucination.} The full manual check of 20 Model-2 summaries (exported to \texttt{c2\_\allowbreak{}hallucination\_\allowbreak{}check.csv}) was not labelled in this run. In the examples printed by the notebook, unsupported content is easy to find: for an article about Northern Irish pork exports to China, Model 2 wrote that ``Northern Ireland is hoping to sell beef and chicken into the United States'', and for the Disney alligator memorial it produced ``the alligator boy was killed in a sandcastle''. Both are fluent but contain facts the article does not state, which is typical of models trained on XSum, whose own references add outside knowledge.
+
+\textbf{Truncation and repetition.} On 100 test articles, T5 scores ROUGE-1 \res{trunc128_rouge1} with 128 input tokens, \res{trunc256_rouge1} with 256 and \res{trunc512_rouge1} with 512: every extra block of article text helps, so truncation, which affects more than half of the articles at 256 tokens (median length \res{doc_len_median} words), costs real information. Model 1 shows severe repetition: every printed example degenerates into loops such as ``of the uk of the uk of the uk''. A greedy decoder with no coverage mechanism keeps attending to the same positions, and after only 5 epochs on 3,000 articles (validation loss still falling from \res{m1_val_first} to \res{m1_val_last}) its language model has learned little beyond frequent phrases, so it scores even below Lead-1.
+
+\textbf{Limitations.} Small sample (3k/300/300), one epoch of T5 fine-tuning and a short training run for Model 1; ROUGE rewards overlap, not factual accuracy.
+
+\section{Conclusion}
+Pretraining matters most: a small pretrained T5 fine-tuned for one epoch clearly beats a recurrent model trained from scratch, which produced repetitive output. XSum's abstractive targets defeat extractive baselines but also encourage hallucination. Next: train on the full 20k sample for more epochs, use coverage or pointer mechanisms for Model 1, and add factuality metrics.
+
+\section*{AI Use Disclosure}
+I used generative AI tools (Claude, Anthropic, Claude Opus 5.5) to generate the first version of the notebook code and a draft of this report's text, including the analysis paragraphs; the notebook was later simplified into a faster version (smaller sample, fewer epochs) before I ran it on a Kaggle T4 GPU. The following parts were generated or substantially assisted by AI: all notebook cells and report sections 1--7. I verified this content by running the notebook from top to bottom myself and checking that every number in this report matches the notebook's displayed outputs. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+{\footnotesize
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{xsum} S. Narayan, S. B. Cohen, M. Lapata, ``Don't give me the details, just the summary! Topic-aware convolutional neural networks for extreme summarization,'' \emph{EMNLP}, 2018.
+\bibitem{bahdanau} D. Bahdanau, K. Cho, Y. Bengio, ``Neural machine translation by jointly learning to align and translate,'' \emph{ICLR}, 2015.
+\bibitem{t5} C. Raffel et al., ``Exploring the limits of transfer learning with a unified text-to-text transformer,'' \emph{JMLR}, 21(140), 2020.
+\bibitem{rouge} C.-Y. Lin, ``ROUGE: A package for automatic evaluation of summaries,'' \emph{ACL Workshop on Text Summarization}, 2004.
+\end{thebibliography}}
+\end{document}

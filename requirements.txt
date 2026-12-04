@@ -1,0 +1,24 @@
+# Python 3.11 (course ai-lab environment)
+numpy>=1.26
+pandas>=2.1
+scikit-learn>=1.4
+matplotlib>=3.8
+seaborn>=0.13
+openpyxl>=3.1
+xlrd>=2.0
+ucimlrepo>=0.0.7
+kagglehub>=0.3
+lightgbm>=4.3
+# Pool C
+torch>=2.2
+torchvision>=0.17
+transformers>=4.41
+datasets>=2.19
+accelerate>=0.30
+sentencepiece>=0.2
+sacrebleu>=2.4
+rouge-score>=0.1.2
+nltk>=3.8
+pillow>=10.0
+arabic-reshaper>=3.0
+python-bidi>=0.4

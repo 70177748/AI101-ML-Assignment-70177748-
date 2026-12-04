@@ -1,0 +1,117 @@
+% Written automatically by the notebook. Do not edit by hand.
+\setres{n_raw}{1,030}
+\setres{n_dup}{25}
+\setres{n_samples}{1,005}
+\setres{n_missing}{0}
+\setres{y_min}{2.3}
+\setres{y_max}{82.6}
+\setres{y_mean}{35.3}
+\setres{y_sd}{16.3}
+\setres{age_skew}{3.25}
+\setres{age_median}{28}
+\setres{r_w_c}{-0.49}
+\setres{r_water}{-0.27}
+\setres{r_fine_agg}{-0.19}
+\setres{r_coarse_agg}{-0.14}
+\setres{r_fly_ash}{-0.08}
+\setres{r_slag}{0.10}
+\setres{r_age}{0.34}
+\setres{r_superplasticizer}{0.34}
+\setres{r_cement}{0.49}
+\setres{r_log_age}{0.56}
+\setres{n_train}{804}
+\setres{n_test}{201}
+\setres{lin_base_cvrmse}{10.20}
+\setres{lin_base_cvrmsesd}{0.15}
+\setres{lin_base_mae}{8.90}
+\setres{lin_base_rmse}{11.19}
+\setres{lin_base_r2}{0.580}
+\setres{lin_base_params}{--}
+\setres{poly_base_cvrmse}{6.48}
+\setres{poly_base_cvrmsesd}{0.24}
+\setres{poly_base_mae}{4.70}
+\setres{poly_base_rmse}{6.48}
+\setres{poly_base_r2}{0.859}
+\setres{poly_base_params}{alpha=1, degree=3}
+\setres{rf_base_cvrmse}{5.36}
+\setres{rf_base_cvrmsesd}{0.47}
+\setres{rf_base_mae}{3.51}
+\setres{rf_base_rmse}{5.19}
+\setres{rf_base_r2}{0.910}
+\setres{rf_base_params}{max\_depth=None, min\_samples\_leaf=1, n\_estimators=300}
+\setres{gb_base_cvrmse}{4.59}
+\setres{gb_base_cvrmsesd}{0.51}
+\setres{gb_base_mae}{2.84}
+\setres{gb_base_rmse}{4.25}
+\setres{gb_base_r2}{0.939}
+\setres{gb_base_params}{learning\_rate=0.05, max\_depth=3, n\_estimators=1000}
+\setres{mlp_base_cvrmse}{5.35}
+\setres{mlp_base_cvrmsesd}{0.36}
+\setres{mlp_base_mae}{3.68}
+\setres{mlp_base_rmse}{5.48}
+\setres{mlp_base_r2}{0.899}
+\setres{mlp_base_params}{alpha=0.01, hidden\_layer\_sizes=(128, 64), learning\_rate\_init=0.003}
+\setres{lin_grid}{--}
+\setres{poly_grid}{degree=\{2, 3\}, alpha=\{0.01, 0.1, 1, 10, 100\}}
+\setres{rf_grid}{n\_estimators=\{300, 600\}, max\_depth=\{None, 12, 20\}, min\_samples\_leaf=\{1, 2\}}
+\setres{gb_grid}{n\_estimators=\{300, 600, 1000\}, learning\_rate=\{0.05, 0.1\}, max\_depth=\{3, 4, 5\}}
+\setres{mlp_grid}{hidden\_layer\_sizes=\{(64, 64), (128, 64)\}, alpha=\{0.0001, 0.01\}, learning\_rate\_init=\{0.001, 0.003\}}
+\setres{lin_eng_cvrmse}{6.85}
+\setres{lin_eng_cvrmsesd}{0.18}
+\setres{lin_eng_mae}{5.77}
+\setres{lin_eng_rmse}{7.45}
+\setres{lin_eng_r2}{0.814}
+\setres{lin_eng_params}{--}
+\setres{poly_eng_cvrmse}{5.30}
+\setres{poly_eng_cvrmsesd}{0.40}
+\setres{poly_eng_mae}{3.76}
+\setres{poly_eng_rmse}{5.46}
+\setres{poly_eng_r2}{0.900}
+\setres{poly_eng_params}{alpha=10, degree=3}
+\setres{rf_eng_cvrmse}{5.15}
+\setres{rf_eng_cvrmsesd}{0.33}
+\setres{rf_eng_mae}{3.36}
+\setres{rf_eng_rmse}{4.87}
+\setres{rf_eng_r2}{0.920}
+\setres{rf_eng_params}{max\_depth=None, min\_samples\_leaf=1, n\_estimators=600}
+\setres{gb_eng_cvrmse}{4.50}
+\setres{gb_eng_cvrmsesd}{0.34}
+\setres{gb_eng_mae}{2.76}
+\setres{gb_eng_rmse}{4.35}
+\setres{gb_eng_r2}{0.937}
+\setres{gb_eng_params}{learning\_rate=0.05, max\_depth=3, n\_estimators=1000}
+\setres{mlp_eng_cvrmse}{4.82}
+\setres{mlp_eng_cvrmsesd}{0.45}
+\setres{mlp_eng_mae}{3.14}
+\setres{mlp_eng_rmse}{4.56}
+\setres{mlp_eng_r2}{0.930}
+\setres{mlp_eng_params}{alpha=0.01, hidden\_layer\_sizes=(128, 64), learning\_rate\_init=0.003}
+\setres{lin_gain}{-3.74}
+\setres{poly_gain}{-1.02}
+\setres{rf_gain}{-0.32}
+\setres{gb_gain}{0.10}
+\setres{mlp_gain}{-0.93}
+\setres{best_name}{Gradient Boosting}
+\setres{best_fs}{engineered}
+\setres{best_rmse}{4.35}
+\setres{best_mae}{2.76}
+\setres{best_r2}{0.937}
+\setres{rmse_reduction_pct}{61.1}
+\setres{band0_n}{56}
+\setres{band0_mae}{3.02}
+\setres{band0_maelin}{10.54}
+\setres{band1_n}{89}
+\setres{band1_mae}{3.25}
+\setres{band1_maelin}{7.27}
+\setres{band2_n}{27}
+\setres{band2_mae}{1.93}
+\setres{band2_maelin}{9.20}
+\setres{band3_n}{29}
+\setres{band3_mae}{1.55}
+\setres{band3_maelin}{10.40}
+\setres{worst_age}{28}
+\setres{worst_err}{22.0}
+\setres{imp1}{w\_c}
+\setres{imp2}{log\_age}
+\setres{imp3}{age}
+\setres{imp1_val}{9.26}

@@ -1,0 +1,5 @@
+model,view,params,val_prauc,threshold,precision,recall,f1,pr_auc,roc_auc,acc
+Logistic Regression,combined,C=10,0.9332,0.6403,0.8926,0.8438,0.8675,0.9252,0.9886,0.9875
+Linear SVM,combined,C=0.3,0.9426,0.1511,0.878,0.8438,0.8606,0.9285,0.9891,0.9867
+Complement NB,combined,alpha=0.03,0.8586,0.997,0.8381,0.6875,0.7554,0.8471,0.983,0.9784
+LightGBM,combined,"min_child_samples=30, num_leaves=31",0.9557,0.2347,0.9083,0.8516,0.879,0.9437,0.9936,0.9886

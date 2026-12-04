@@ -1,0 +1,7 @@
+model,params,val_macroF1,test_acc,test_macroF1,test_weightedF1,sec
+Logistic Regression,C=100,0.9322,0.9222,0.9355,0.9224,5.9303
+SVM (RBF),"C=1, gamma=0.1",0.9395,0.9213,0.935,0.9214,6.8212
+k-NN,"n_neighbors=15, weights=distance",0.9336,0.9158,0.9295,0.9161,1.3551
+Random Forest,"max_depth=None, min_samples_leaf=1",0.9337,0.9178,0.9304,0.9177,52.4235
+Hist. Gradient Boosting,"learning_rate=0.1, max_leaf_nodes=31",0.9325,0.9213,0.9346,0.9213,27.3317
+MLP,"alpha=0.001, hidden_layer_sizes=(64,)",0.9389,0.9227,0.9358,0.9227,93.4232
