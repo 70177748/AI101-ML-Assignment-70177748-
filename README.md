@@ -5,7 +5,7 @@ Instructor: Dr. Muhammad Awais
 
 | Name | Roll No. | Section | GitHub |
 |---|---|---|---|
-| Malaika Nawab | 70177748 | SECTION | 70177748 |
+| Malaika Nawab | 70177748 | B | 70177748 |
 
 ## Graded tasks (one per pool)
 
