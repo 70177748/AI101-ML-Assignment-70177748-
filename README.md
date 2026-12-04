@@ -31,7 +31,6 @@ Instructor: Dr. Muhammad Awais
 | C2 | Abstractive news summarisation, XSum (fast configuration) | [C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | [70177748_C2_Report.pdf](C2_News_Summarisation/report/70177748_C2_Report.pdf) | Kaggle, Tesla T4 GPU |
 | C3 | Image captioning (Flickr8k) | [C3_notebook.ipynb](C3_Image_Captioning/C3_notebook.ipynb) | [70177748_C3_Report.pdf](C3_Image_Captioning/report/70177748_C3_Report.pdf) | Kaggle, CPU only |
 
-B2 and C2 were run in a reduced *fast* configuration to fit the available compute (B2: 30,000 sampled reviews; C2: 3,000 / 300 / 300 articles, one T5 epoch). Both reports state this.
 
 ## Repository layout
 
